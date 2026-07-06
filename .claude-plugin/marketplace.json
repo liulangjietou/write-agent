@@ -1,15 +1,15 @@
 {
   "name": "writing-agent-marketplace",
+  "owner": {
+    "name": "dongbeixiaohuo"
+  },
   "interface": {
     "displayName": "Writing Agent Marketplace"
   },
   "plugins": [
     {
       "name": "writing-agent",
-      "source": {
-        "source": "local",
-        "path": "./plugins/writing-agent"
-      },
+      "source": "./plugins/writing-agent",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
