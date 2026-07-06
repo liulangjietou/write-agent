@@ -47,7 +47,7 @@ model: sonnet
 
 **执行**：
 - 扫描 `docs/` 文件夹，分析用户之前的文章
-- 扫描 `.claude/styles/` 风格库
+- 扫描 `~/.claude/styles/` 风格库
 
 **输出**：
 ```

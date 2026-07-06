@@ -55,7 +55,7 @@ cat articles/[项目名]/05c_opening_hook.md
 如果指定了风格，**必须**读取风格文件：
 
 ```bash
-cat .claude/styles/[风格名].md
+cat ~/.claude/styles/[风格名].md
 ```
 
 如果 `01_theme.md` 中记录的是“无指定风格（用户确认）”，则跳过风格文件读取，但必须在返回摘要中明确写出这是用户主动放弃风格约束，不是系统默认。

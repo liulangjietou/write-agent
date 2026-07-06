@@ -39,10 +39,10 @@ model: sonnet
 
 ### Step 3: 检查可用风格
 
-**必须执行**：扫描 `.claude/styles/` 目录，列出所有可用风格：
+**必须执行**：扫描 `~/.claude/styles/` 目录，列出所有可用风格：
 
 ```bash
-ls .claude/styles/
+ls ~/.claude/styles/
 ```
 
 向用户展示可用风格列表，让用户选择。

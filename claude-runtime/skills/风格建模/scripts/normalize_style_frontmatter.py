@@ -154,7 +154,7 @@ def main() -> int:
     parser.add_argument(
         "paths",
         nargs="*",
-        help="Style files or directories. Defaults to .claude/styles",
+        help="Style files or directories. Defaults to ~/.claude/styles",
     )
     parser.add_argument(
         "--date",
@@ -168,7 +168,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    targets = [Path(p) for p in args.paths] if args.paths else [Path(".claude/styles")]
+    targets = [Path(p) for p in args.paths] if args.paths else [Path.home() / ".claude" / "styles"]
     files: list[Path] = []
     for target in targets:
         if target.is_dir():

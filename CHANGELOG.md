@@ -5,6 +5,14 @@ All notable changes to 写稿Agent will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.9] - 2026-07-06
+
+### Changed
+- 🌍 **风格库/工作流契约全局化**：所有 prompt（`writing-clarifier`、`writing-executor`、`editor-review`、`topic-generator`、`风格建模`、`工作流导演`）不再引用工作区相对路径 `.claude/styles`、`.claude/workflows`，统一改为全局 `~/.claude/styles/`、`~/.claude/workflows/`。风格库单一事实源在全局，风格建模的增改不再散落在各项目里漂移。
+- 🧹 **SessionStart 不再污染非写作项目**：`bootstrap_workspace.py` 默认只维护全局库——styles 只补缺不覆盖（用户增改优先于插件模板）、workflows 以插件为准强制同步；不再向当前项目复制 `.claude/styles`、`.claude/workflows`、`scripts/`，也不再创建 `articles/`。运行时根默认取脚本所在插件目录，避免项目里的 `.claude` 残留被误认成同步源头。
+- 🏗️ **工作区初始化移交导演**：`articles/` 与流程脚本 `scripts/` 改为在写作流程真正启动时由「工作流导演」执行 `bootstrap_workspace.py --with-workspace` 补齐。
+- 🔧 `normalize_style_frontmatter.py` 默认目标改为 `~/.claude/styles`。
+
 ## [0.7.8] - 2026-06-16
 
 ### Added

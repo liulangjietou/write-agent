@@ -31,7 +31,7 @@ cat articles/[项目名]/04_title.md  # 获取已锁定标题
 
 如果指定了风格，读取风格文件：
 ```bash
-cat .claude/styles/[风格名].md
+cat ~/.claude/styles/[风格名].md
 ```
 
 如果存在同名备注文件，可额外读取：
