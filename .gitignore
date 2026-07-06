@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# 文章工作产物不入库，只保留目录骨架说明
+articles/*
+!articles/README.md
+!articles/_case_library/
+articles/_case_library/*
+!articles/_case_library/README.md
+!articles/_topic_pool/
+articles/_topic_pool/*
+!articles/_topic_pool/README.md
