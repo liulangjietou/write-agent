@@ -1,0 +1,245 @@
+{
+  "workflow_version": "fast-v1",
+  "based_on": "collab-v2",
+  "description": "极速模式：一张决策卡收齐全部决策，唯一人工卡点是大纲，评审链合并为一次主编终审，目标墙上时钟45-70分钟。文件名与collab-v2完全兼容，产物可被同一套脚本（verify_required_files.py、generate_clean.py、update_run_manifest.py）处理。",
+  "final_copy_artifact": "_clean.txt",
+  "notes_suffix": "_notes.md",
+  "checkpoints": [
+    {
+      "after_stage": "F3",
+      "type": "human",
+      "prompt": "大纲扫一眼：方向对不对？回复[过 / 修改意见]",
+      "note": "唯一人工卡点。方向错了改大纲比改成稿便宜十倍。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "F1",
+      "agent": "writing-clarifier",
+      "outputs": [
+        "01_theme.md"
+      ],
+      "fast_rules": "用一张AskUserQuestion决策卡一次收齐：风格（列风格库候选）、字数、标题方向偏好（技术专业/悬念/数字）、开头类型偏好（场景暴击/判断句直入/实测现场）、配图（Y手绘SVG/Y AI生图/N）、是否导出HTML。决策卡答完即视为全程授权，写入01_theme.md授权记录。"
+    },
+    {
+      "id": "F0",
+      "agent": "memory-loader",
+      "inputs": [
+        "01_theme.md"
+      ],
+      "outputs": [
+        "00_memory_packet.md"
+      ],
+      "parallel_group": "P1"
+    },
+    {
+      "id": "F1.5",
+      "agent": "position-engine",
+      "inputs": [
+        "01_theme.md"
+      ],
+      "outputs": [
+        "01b_position.md"
+      ],
+      "parallel_group": "P1"
+    },
+    {
+      "id": "F2",
+      "agent": "research-expert",
+      "inputs": [
+        "01_theme.md",
+        "01b_position.md"
+      ],
+      "outputs": [
+        "02_scar_tissue.md",
+        "02_evidence_ledger.json"
+      ],
+      "fast_rules": "真实性底线阶段，不精简。开源项目主题优先本地克隆读源码。"
+    },
+    {
+      "id": "F3",
+      "agent": "outline-architect",
+      "inputs": [
+        "01_theme.md",
+        "01b_position.md",
+        "02_scar_tissue.md"
+      ],
+      "outputs": [
+        "03_outline.md"
+      ],
+      "fast_rules": "大纲必须给出每节字数硬预算（供F6一次成型），总预算不超过用户字数上限的95%。"
+    },
+    {
+      "id": "F4",
+      "agent": "empathy-designer",
+      "inputs": [
+        "03_outline.md",
+        "01b_position.md",
+        "02_scar_tissue.md"
+      ],
+      "outputs": [
+        "04_share_map.md"
+      ],
+      "parallel_group": "P2",
+      "fast_rules": "精简版：只产出3个截图点+1个防御性缝合，不做完整情绪心流设计。"
+    },
+    {
+      "id": "F5",
+      "agent": "concretizer",
+      "inputs": [
+        "03_outline.md",
+        "04_share_map.md"
+      ],
+      "outputs": [
+        "05_concrete_library.md"
+      ],
+      "parallel_group": "P2",
+      "depends_on": "F4",
+      "fast_rules": "精简版：每个核心抽象概念1条精确类比即可，不做画面、行动三件套。"
+    },
+    {
+      "id": "F5.5",
+      "agent": "title-designer",
+      "inputs": [
+        "03_outline.md",
+        "01_theme.md"
+      ],
+      "outputs": [
+        "04_title.md"
+      ],
+      "parallel_group": "P2",
+      "fast_rules": "只出4个候选，按决策卡的标题方向偏好自动锁定推荐第1位，文件中写明'决策依据：极速模式自动锁定+用户决策卡偏好'。用户可在交付后要求换标题。"
+    },
+    {
+      "id": "F5.8",
+      "agent": "director-inline",
+      "outputs": [
+        "05c_opening_hook.md"
+      ],
+      "fast_rules": "不跑opening-tournament。导演直接写占位文件：记录用户决策卡选定的开头类型+大纲的开头钩子方向，由F6主笔直接执行。满足Stage 6前置门禁的文件契约。"
+    },
+    {
+      "id": "F6",
+      "agent": "writing-executor",
+      "inputs": [
+        "01_theme.md",
+        "01b_position.md",
+        "02_scar_tissue.md",
+        "02_evidence_ledger.json",
+        "03_outline.md",
+        "04_title.md",
+        "04_share_map.md",
+        "05_concrete_library.md",
+        "05c_opening_hook.md"
+      ],
+      "outputs": [
+        "draft_v1.md",
+        "draft_v1_notes.md"
+      ],
+      "fast_rules": "一次成型：严格按03_outline.md各节字数硬预算写，禁止先超写再多轮压缩；写完自查一遍禁用词即交稿，不做十轮打磨。notes只写流程图节点说明和事实使用映射两项。"
+    },
+    {
+      "id": "F7",
+      "agent": "editor-review",
+      "inputs": [
+        "draft_v1.md",
+        "02_evidence_ledger.json",
+        "01_theme.md",
+        "04_share_map.md"
+      ],
+      "outputs": [
+        "draft_v2.md",
+        "draft_v2_notes.md"
+      ],
+      "fast_rules": "合并终审（替代collab-v2的Stage 7+8+9）：一次过完四张清单——①AI味与平淡度；②事实与证据账本逐条一致性（排序、优先级类表述逐字比对source_quote）；③禁用词、破折号、英汉空格、字数区间；④读者视角三问（标题钩子、开头劝退点、金句可截图）。发现问题直接修出draft_v2.md，不再输出等待用户确认的评审报告。 产出draft_v2后进入质量收敛循环：导演执行 python scripts/scan_hard_constraints.py articles/[项目名]/draft_v2.md（禁用词有项目级追加项时用--words传入），退出码0则放行进F10；退出码1则把命中清单原样回传给editor-review修复（只修命中处，禁止顺手大改），修完重扫。硬上限3轮，第3轮仍有命中则停机把残留清单交用户裁决。修复时注意：不得为消除一处命中引入新的破折号或禁用词，这是2026-07-02实测过的回流坑。"
+    },
+    {
+      "id": "F10",
+      "agent": "humanizer",
+      "inputs": [
+        "draft_v2.md"
+      ],
+      "outputs": [
+        "draft_v2_humanized.md"
+      ],
+      "fast_rules": "不精简。无AI味是用户头号硬要求。"
+    },
+    {
+      "id": "F10.5",
+      "agent": "fact-checker",
+      "inputs": [
+        "02_evidence_ledger.json",
+        "draft_v2_humanized.md"
+      ],
+      "outputs": [
+        "fact_claims.json",
+        "fact_check_report.md"
+      ],
+      "fast_rules": "不精简。红色问题照旧停机等用户，这是极速模式唯一允许的计划外停机。"
+    },
+    {
+      "id": "F11a",
+      "agent": "svg-illustration-subagent",
+      "inputs": [
+        "draft_v1_notes.md(流程图节点规格)",
+        "02_evidence_ledger.json"
+      ],
+      "outputs": [
+        "images/[正文插图名].svg",
+        "images/[正文插图名].png"
+      ],
+      "parallel_group": "P3",
+      "launch_after": "F6",
+      "runs_concurrent_with": [
+        "F7",
+        "F10",
+        "F10.5"
+      ],
+      "fast_rules": "F6一完成立即用Agent工具run_in_background发出，与文字终审链并行。子代理职责：按notes里的节点规格手写SVG，rsvg-convert -w 2000转PNG，Read回显自查（文字溢出、错位、豆腐块），有问题自修后再交。只画证据账本能支撑的内容。SVG约束：禁彩色emoji，字体栈PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif。"
+    },
+    {
+      "id": "F11b",
+      "agent": "svg-cover-subagent",
+      "inputs": [
+        "04_title.md(锁定标题)",
+        "01_theme.md(主题与读者)"
+      ],
+      "outputs": [
+        "images/cover.svg",
+        "images/cover.png"
+      ],
+      "parallel_group": "P3",
+      "launch_after": "F5.5",
+      "runs_concurrent_with": [
+        "F6",
+        "F7",
+        "F10",
+        "F10.5"
+      ],
+      "fast_rules": "标题一锁定即可后台发出（最早F5.5后）。公众号封面900x383或2.35:1，深底科技风，标题文字为主视觉，rsvg-convert -w 1800转PNG，Read回显自查标题是否溢出边缘（历史踩坑：42px以上大字贴边），有问题自修后再交。插画类需求才改走article-illustrator。"
+    },
+    {
+      "id": "F12",
+      "agent": "auto-clean-hook",
+      "outputs": [
+        "[body]_clean.txt"
+      ]
+    },
+    {
+      "id": "F13",
+      "agent": "edit-diff-learner",
+      "outputs": [
+        "99_episode.md"
+      ],
+      "fast_rules": "后台执行，不阻塞交付汇报。"
+    }
+  ],
+  "director_duties": [
+    "并行组P1、P2用Agent工具run_in_background同轮发出，全部产物落盘校验后才进下一阶段",
+    "P3双图子代理后台运行期间继续推进文字链；交付前Read两张PNG做最终目检，并核对流程图内容与终稿事实未漂移（fact-checker若改动了图中涉及的事实，回炉重画）",
+    "F3后是唯一人工卡点，其余全部按全程授权模式推进并落盘记录决策",
+    "质量收敛循环：F7后跑scripts/scan_hard_constraints.py，命中回传editor-review修复重扫，上限3轮；F10 humanizer之后再跑一次同款扫描做最后确认",
+    "fact_check_status=blocked时停机，等用户处理红色问题",
+    "断点续跑：F1决策卡确认后CronCreate看门狗（约50分钟recurring，非整点）；撞额度墙时立即存断点到run_manifest并按错误信息里的重置时间建一次性续跑任务；交付时置status=delivered并CronDelete看门狗。详见SKILL.md断点续跑节"
+  ]
+}
